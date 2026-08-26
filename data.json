@@ -1,0 +1,97 @@
+{
+  "date": "Mardi 25 août 2026",
+  "updatedAt": "08:12",
+  "indices": [
+    { "name": "S&P 500", "change": "+0,38%", "up": true },
+    { "name": "Nasdaq 100", "change": "+0,85%", "up": true },
+    { "name": "Dow Jones", "change": "+0,41%", "up": true },
+    { "name": "CAC 40", "change": "+0,22%", "up": true }
+  ],
+  "ticker": [
+    "BABA -8,6%", "NVDA -0,98%", "FOUR +3,4%", "FIS -1,1%",
+    "S&P 500 +0,38%", "NASDAQ +0,85%", "DOW +0,41%", "OR +0,15%", "PETROLE -0,4%"
+  ],
+  "movers": [
+    {
+      "ticker": "BABA",
+      "name": "Alibaba",
+      "price": "117,77 $",
+      "change": "-8,6%",
+      "up": false,
+      "tag": "Dilution du capital",
+      "headline": "Alibaba lève 10,2 milliards de dollars en émettant de nouvelles actions",
+      "mecanisme": "Alibaba vient de finaliser le placement de 710 millions de nouvelles actions à Hong Kong, pour lever l'équivalent de 10,2 milliards de dollars. C'est une augmentation de capital classique : l'entreprise émet de nouveaux titres et les vend directement sur le marché, sans passer par une dette. L'opération doit se clôturer le 26 août.",
+      "pourquoi": "Le nombre total d'actions Alibaba en circulation augmente d'un coup d'environ 3%. Or la valeur de l'entreprise, ce qu'elle possède, ce qu'elle gagne, ne change pas immédiatement : elle est simplement répartie entre plus de parts. Chaque action représente donc mécaniquement une portion plus petite du gâteau. C'est ce qu'on appelle la dilution. Au-delà de cet effet mécanique, certains investisseurs s'interrogent aussi sur l'usage qui sera fait de cet argent.",
+      "beginner": "Une entreprise a trois façons principales de trouver de l'argent : emprunter (dette), utiliser son propre cash, ou émettre de nouvelles actions. La troisième option fait presque toujours baisser le cours à court terme, parce qu'elle dilue les actionnaires existants, même si l'argent levé sert un bon projet. Alibaba affirme vouloir investir 100% de la somme dans ses infrastructures d'intelligence artificielle pour rester compétitif face à ses rivaux chinois et américains.",
+      "aSuivre": "Des dirigeants d'Alibaba ont acheté des actions de leur propre poche juste après la chute. C'est ce qu'on appelle un achat d'initié : quand un dirigeant qui connaît l'entreprise de l'intérieur mise son propre argent, c'est un signal, suivi de près, qu'il juge le titre sous-évalué.",
+      "data": [128, 126, 124, 121, 119, 118, 117.8]
+    },
+    {
+      "ticker": "FOUR",
+      "name": "Shift4 Payments",
+      "price": "≈ 49,60 $",
+      "change": "+3,4%",
+      "up": true,
+      "tag": "Relèvement d'analyste",
+      "headline": "Wells Fargo relève sa recommandation, le titre rebondit après un an de baisse",
+      "mecanisme": "La banque Wells Fargo a relevé sa recommandation sur Shift4 Payments, passant de « pondération neutre » à « surpondérer », avec un objectif de cours à 59 $. La société B.Riley a de son côté maintenu sa recommandation d'achat, malgré une baisse de son objectif de cours de 120 $ à 96 $.",
+      "pourquoi": "Un relèvement de note est un signal envoyé aux gérants de fonds : l'analyste pense que le titre est sous-évalué par rapport à son potentiel. Beaucoup de gérants suivent ces notes pour ajuster leurs positions à court terme, ce qui crée un afflux d'acheteurs. Le mouvement est d'autant plus marqué que Shift4 avait perdu environ 47% de sa valeur sur les douze derniers mois : un titre déjà très dégradé réagit souvent plus fort à la moindre bonne nouvelle, comme un ressort compressé.",
+      "beginner": "Les grandes banques emploient des analystes qui étudient une entreprise en détail (ses comptes, son secteur, ses concurrents) et publient une recommandation (acheter, conserver, vendre) avec un prix cible. Ce n'est pas une certitude, juste une opinion professionnelle, mais comme de nombreux investisseurs institutionnels s'en servent pour décider, ces annonces peuvent faire bouger un cours très vite.",
+      "aSuivre": "Sur les 90 derniers jours, le titre avait encore perdu 30%. Les prochains relèvements ou abaissements de notes des autres banques seront à surveiller pour confirmer si ce rebond tient dans la durée.",
+      "data": [46, 46.5, 46.2, 47, 48, 49, 49.6]
+    },
+    {
+      "ticker": "NVDA",
+      "name": "Nvidia",
+      "price": "214,72 $",
+      "change": "-0,98%",
+      "up": false,
+      "tag": "Nervosité pré-résultats",
+      "headline": "Le titre recule légèrement à la veille de résultats jugés décisifs",
+      "mecanisme": "Nvidia publie ses résultats du 2e trimestre demain soir, mercredi 26 août, après la clôture des marchés. Le titre recule légèrement aujourd'hui, dans un mouvement de prudence classique avant un rendez-vous jugé déterminant pour toute la tech.",
+      "pourquoi": "Ce n'est pas une mauvaise nouvelle précise qui fait baisser le titre, mais l'anticipation. Nvidia s'était engagée sur environ 91 milliards de dollars de chiffre d'affaires (± 2%), et le marché attend en réalité plus, entre 93 et 95 milliards. Quand les attentes sont déjà très élevées, même un bon résultat peut décevoir s'il n'est pas exceptionnel : certains investisseurs préfèrent alléger leur position avant l'annonce plutôt que de prendre le risque.",
+      "beginner": "Plus une action a beaucoup monté et plus les attentes des investisseurs sont hautes, plus la réaction à ses résultats peut être violente, dans un sens comme dans l'autre. On appelle ça le risque de l'événement. Nvidia a l'habitude de battre ses propres objectifs depuis le début du boom de l'IA, donc les investisseurs prudents surveillent surtout deux choses : la montée en puissance de sa nouvelle génération de puces Blackwell, et l'impact des restrictions américaines sur les ventes en Chine.",
+      "aSuivre": "Nvidia détient environ 80% du marché des puces pour l'intelligence artificielle. Un résultat très bon peut tirer tout le marché technologique vers le haut ; un résultat qui déçoit peut au contraire faire chuter tout le secteur, même des entreprises qui n'ont rien annoncé ce jour-là.",
+      "data": [222, 220, 218, 216, 215, 214.9, 214.72]
+    },
+    {
+      "ticker": "FIS",
+      "name": "Fidelity National Information Services",
+      "price": "40,94 $",
+      "change": "-1,1%",
+      "up": false,
+      "tag": "Abaissement d'analyste",
+      "headline": "Une banque abaisse sa recommandation, le titre recule légèrement",
+      "mecanisme": "Une banque a abaissé sa recommandation sur FIS ce matin, invoquant une valorisation jugée moins attractive après la récente progression du titre.",
+      "pourquoi": "À l'inverse d'un relèvement, un abaissement de note pousse certains gérants à alléger leurs positions par précaution. L'effet reste ici mesuré (-1,1%), ce qui suggère que le marché ne partage pas totalement cette prudence.",
+      "beginner": "Toutes les notes d'analystes n'ont pas le même poids. Un abaissement isolé, sans nouvelle négative sur l'activité réelle de l'entreprise, provoque généralement un mouvement limité, contrairement à une déception sur les résultats eux-mêmes.",
+      "aSuivre": "Voir si d'autres banques emboîtent le pas dans les prochains jours, ce qui confirmerait un changement de tendance plus large sur le titre.",
+      "data": [42.5, 42.2, 41.9, 41.5, 41.2, 41.0, 40.94]
+    }
+  ],
+  "catalysts": [
+    {
+      "name": "Nvidia — résultats du 2e trimestre",
+      "when": "Demain, mercredi 26 août, après clôture",
+      "highlight": true,
+      "stats": [
+        { "label": "CA attendu", "val": "93-95 Mds $" },
+        { "label": "Objectif donné par Nvidia", "val": "≈ 91 Mds $" },
+        { "label": "Part de marché IA", "val": "≈ 80%" }
+      ],
+      "detail": "C'est le rendez-vous le plus regardé de la semaine, pas seulement pour Nvidia mais pour tout le secteur technologique : ses fournisseurs et concurrents (AMD, Broadcom, Marvell...) bougent souvent dans son sillage. Trois points à surveiller pendant la conférence : la vitesse de montée en puissance des nouvelles puces Blackwell, la marge bénéficiaire, et les commentaires sur la Chine, où les restrictions américaines à l'export limitent les ventes possibles.",
+      "beginner": "Nvidia pèse à elle seule une part énorme des indices technologiques (Nasdaq, S&P 500). Un résultat très bon peut tirer tout le marché vers le haut ; un résultat qui déçoit peut au contraire faire chuter tout le secteur de l'IA. C'est ce qu'on appelle un effet d'entraînement sectoriel."
+    },
+    {
+      "name": "Alibaba — clôture du placement d'actions",
+      "when": "26 août 2026",
+      "highlight": false,
+      "stats": [
+        { "label": "Montant levé", "val": "≈ 10,2 Mds $" },
+        { "label": "Nouvelles actions", "val": "710 M" }
+      ],
+      "detail": "L'opération doit officiellement se clôturer le 26 août. Les jours suivants seront à surveiller pour voir si les achats d'initiés observés après la chute suffisent à stabiliser le titre.",
+      "beginner": "Un achat d'initié n'est pas une preuve, mais c'est un signal suivi de près : un dirigeant qui connaît l'entreprise de l'intérieur mise rarement son propre argent sur un titre qu'il pense voué à baisser davantage."
+    }
+  ]
+}
