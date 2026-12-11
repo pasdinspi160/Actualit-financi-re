@@ -1,0 +1,183 @@
+<!-- SECTION RECHERCHE CRYPTO -->
+<section class="crypto-search-section">
+  <div class="search-box">
+    <input 
+      type="text" 
+      id="cryptoInput" 
+      placeholder="Rechercher une crypto (ex: Bitcoin, Solana, ETH...)" 
+      autocomplete="off"
+    />
+    <button id="searchBtn">Rechercher</button>
+  </div>
+
+  <!-- Zone où s'afficheront les résultats -->
+  <div id="cryptoResults" class="crypto-results"></div>
+</section>
+
+<style>
+  /* Style assorti à "Le Briefing" */
+  .crypto-search-section {
+    max-width: 700px;
+    margin: 30px auto;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 10px;
+  }
+
+  #cryptoInput {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #2a2f3a;
+    background-color: #131720;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+  }
+
+  #cryptoInput:focus {
+    border-color: #d4af37; /* Doré comme tes titres */
+  }
+
+  #searchBtn {
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    background-color: #d4af37;
+    color: #0b0e14;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  #searchBtn:hover {
+    opacity: 0.9;
+  }
+
+  .crypto-results {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .crypto-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background-color: #131720;
+    border: 1px solid #232834;
+    border-radius: 10px;
+    color: #ffffff;
+  }
+
+  .crypto-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .crypto-info img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+
+  .crypto-symbol {
+    color: #8b949e;
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .crypto-price {
+    text-align: right;
+  }
+
+  .price-val {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .price-change {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .positive { color: #2ecc71; }
+  .negative { color: #e74c3c; }
+</style>
+
+<script>
+  const input = document.getElementById('cryptoInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const resultsDiv = document.getElementById('cryptoResults');
+
+  async function searchCrypto() {
+    const query = input.value.trim();
+    if (!query) return;
+
+    resultsDiv.innerHTML = '<p style="color: #8b949e;">Recherche en cours...</p>';
+
+    try {
+      // 1. Chercher les cryptos correspondantes sur CoinGecko
+      const searchRes = await fetch(`https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`);
+      const searchData = await searchRes.json();
+
+      // On garde les 5 premiers résultats pertinents
+      const topCoins = searchData.coins.slice(0, 5);
+
+      if (topCoins.length === 0) {
+        resultsDiv.innerHTML = '<p style="color: #8b949e;">Aucune crypto trouvée.</p>';
+        return;
+      }
+
+      // 2. Récupérer leurs prix en dollars ($) et la variation sur 24h
+      const ids = topCoins.map(c => c.id).join(',');
+      const priceRes = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`);
+      const priceData = await priceRes.json();
+
+      // 3. Afficher les cartes
+      resultsDiv.innerHTML = '';
+      topCoins.forEach(coin => {
+        const info = priceData[coin.id];
+        if (!info || info.usd === undefined) return;
+
+        const change = info.usd_24h_change ? info.usd_24h_change.toFixed(2) : '0.00';
+        const isPositive = change >= 0;
+
+        const card = document.createElement('div');
+        card.className = 'crypto-card';
+        card.innerHTML = `
+          <div class="crypto-info">
+            <img src="${coin.large}" alt="${coin.name}">
+            <div>
+              <div><strong>${coin.name}</strong> <span class="crypto-symbol">${coin.symbol}</span></div>
+              <div style="font-size: 12px; color: #8b949e;">Rang #${coin.market_cap_rank || 'N/A'}</div>
+            </div>
+          </div>
+          <div class="crypto-price">
+            <div class="price-val">${info.usd.toLocaleString('fr-FR')} $</div>
+            <div class="price-change ${isPositive ? 'positive' : 'negative'}">
+              ${isPositive ? '+' : ''}${change}% (24h)
+            </div>
+          </div>
+        `;
+        resultsDiv.appendChild(card);
+      });
+
+    } catch (error) {
+      resultsDiv.innerHTML = '<p style="color: #e74c3c;">Erreur lors de la récupération des données (trop de requêtes, réessaie dans quelques secondes).</p>';
+      console.error(error);
+    }
+  }
+
+  // Lancer la recherche au clic ou avec la touche Entrée
+  searchBtn.addEventListener('click', searchCrypto);
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') searchCrypto();
+  });
+</script>
