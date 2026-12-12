@@ -222,7 +222,232 @@
       </div>
     </aside>
   </main>
+<section id="asset-explorer" style="max-width: 960px; margin: 28px auto; padding: 20px; border-radius: 14px; background: #0f172a; color: #f8fafc; border: 1px solid #1e293b; font-family: Inter, system-ui, sans-serif;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+    <div>
+      <p style="margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; font-family: 'IBM Plex Mono', monospace;">Explorateur Marchés & Crypto</p>
+      <h2 style="margin: 4px 0 0; font-size: 20px;">Rechercher une entreprise ou une crypto</h2>
+    </div>
+    <span id="asset-count" style="font-size: 12px; color: #94a3b8; font-family: 'IBM Plex Mono', monospace;"></span>
+  </div>
 
+  <div style="position: relative;">
+    <input
+      id="asset-search-input"
+      type="text"
+      placeholder="Tape « Bitcoin », « BTC », « Nvidia » ou « Apple »..."
+      autocomplete="off"
+      style="width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 10px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 15px; outline: none;"
+    />
+    <div id="asset-suggestions" style="display: none; margin-top: 8px; border-radius: 10px; border: 1px solid #334155; background: #020617; overflow: hidden;"></div>
+  </div>
+
+  <div id="asset-detail-card" style="margin-top: 20px; padding: 18px; border-radius: 12px; background: #020617; border: 1px solid #1e293b;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: baseline;">
+      <div>
+        <span id="detail-badge" style="display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-family: 'IBM Plex Mono', monospace;"></span>
+        <h3 id="detail-title" style="margin: 8px 0 2px; font-size: 24px;"></h3>
+        <p id="detail-subtitle" style="margin: 0; color: #94a3b8; font-size: 14px;"></p>
+      </div>
+      <div style="text-align: right; font-family: 'IBM Plex Mono', monospace;">
+        <div id="detail-price" style="font-size: 24px; font-weight: 700;"></div>
+        <div id="detail-change" style="font-size: 13px; font-weight: 600;"></div>
+      </div>
+    </div>
+
+    <div id="detail-metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0;"></div>
+
+    <div style="position: relative; height: 260px; margin-bottom: 16px;">
+      <canvas id="asset-chart"></canvas>
+    </div>
+
+    <div style="padding: 14px; border-radius: 10px; background: #0f172a; border-left: 3px solid #38bdf8;">
+      <strong style="display: block; font-size: 13px; color: #38bdf8; margin-bottom: 4px;">Lecture & analyse</strong>
+      <p id="detail-analysis" style="margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.5;"></p>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(() => {
+  // Base de démonstration (à enrichir jusqu'à 50+ entreprises et cryptos)
+  const ASSETS = [
+    {
+      id: "bitcoin",
+      name: "Bitcoin",
+      ticker: "BTC",
+      type: "Crypto",
+      sector: "Actif numérique",
+      price: "$96,420",
+      change24h: "+2.85%",
+      positive: true,
+      metrics: [
+        { label: "Capitalisation", value: "$1.91T" },
+        { label: "Volume 24h", value: "$42.6B" },
+        { label: "Offre en circulation", value: "19.8M BTC" },
+        { label: "Dominance marché", value: "56.4%" }
+      ],
+      historyLabels: ["J-6", "J-5", "J-4", "J-3", "J-2", "Hier", "Aujourd'hui"],
+      historyValues: [91800, 92400, 91200, 93900, 94600, 93750, 96420],
+      analysis: "Le Bitcoin reste le baromètre du marché crypto : les flux institutionnels et la solidité des supports techniques conditionnent la suite du mouvement."
+    },
+    {
+      id: "nvidia",
+      name: "NVIDIA",
+      ticker: "NVDA",
+      type: "Entreprise",
+      sector: "Semi-conducteurs & IA",
+      price: "$138.40",
+      change24h: "+1.92%",
+      positive: true,
+      metrics: [
+        { label: "Capitalisation", value: "$3.39T" },
+        { label: "P/E (indicatif)", value: "44.2x" },
+        { label: "Marge brute", value: "~75%" },
+        { label: "Volume moyen", value: "Élevé" }
+      ],
+      historyLabels: ["J-6", "J-5", "J-4", "J-3", "J-2", "Hier", "Aujourd'hui"],
+      historyValues: [131.2, 132.8, 134.0, 133.5, 135.9, 135.8, 138.4],
+      analysis: "Valeur centrale de l'infrastructure IA : le marché surveille surtout la demande sur les nouvelles générations de puces et le maintien des marges."
+    },
+    {
+      id: "apple",
+      name: "Apple",
+      ticker: "AAPL",
+      type: "Entreprise",
+      sector: "Technologie & Services",
+      price: "$248.10",
+      change24h: "-0.64%",
+      positive: false,
+      metrics: [
+        { label: "Capitalisation", value: "$3.76T" },
+        { label: "P/E (indicatif)", value: "36.8x" },
+        { label: "Pôle Services", value: "Récurrent" },
+        { label: "Trésorerie", value: "Très solide" }
+      ],
+      historyLabels: ["J-6", "J-5", "J-4", "J-3", "J-2", "Hier", "Aujourd'hui"],
+      historyValues: [244.5, 246.0, 247.2, 249.8, 250.1, 249.7, 248.1],
+      analysis: "Profil défensif dans la tech grâce aux revenus récurrents des services et aux rachats d'actions, malgré une sensibilité aux cycles de renouvellement matériel."
+    }
+  ];
+
+  const input = document.getElementById("asset-search-input");
+  const suggestions = document.getElementById("asset-suggestions");
+  const countEl = document.getElementById("asset-count");
+  let chartInstance = null;
+
+  countEl.textContent = `${ASSETS.length} actifs chargés`;
+
+  function renderDetail(asset) {
+    document.getElementById("detail-badge").textContent = `${asset.type} • ${asset.sector}`;
+    document.getElementById("detail-title").textContent = `${asset.name} (${asset.ticker})`;
+    document.getElementById("detail-subtitle").textContent = `Fiche détaillée — ${asset.name}`;
+    document.getElementById("detail-price").textContent = asset.price;
+
+    const changeEl = document.getElementById("detail-change");
+    changeEl.textContent = `${asset.change24h} (24h)`;
+    changeEl.style.color = asset.positive ? "#22c55e" : "#ef4444";
+
+    const metricsEl = document.getElementById("detail-metrics");
+    metricsEl.innerHTML = asset.metrics.map(m => `
+      <div style="padding: 12px; border-radius: 8px; background: #0f172a; border: 1px solid #1e293b;">
+        <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">${m.label}</div>
+        <div style="margin-top: 4px; font-size: 15px; font-weight: 600; font-family: 'IBM Plex Mono', monospace;">${m.value}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("detail-analysis").textContent = asset.analysis;
+
+    const ctx = document.getElementById("asset-chart").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+
+    chartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: asset.historyLabels,
+        datasets: [{
+          label: `${asset.ticker} — Évolution récente`,
+          data: asset.historyValues,
+          borderColor: asset.positive ? "#38bdf8" : "#f59e0b",
+          backgroundColor: "rgba(56, 189, 248, 0.12)",
+          borderWidth: 2,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+        }
+      }
+    });
+  }
+
+  function updateSuggestions() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      suggestions.style.display = "none";
+      suggestions.innerHTML = "";
+      return;
+    }
+
+    const matches = ASSETS.filter(a =>
+      a.name.toLowerCase().includes(q) ||
+      a.ticker.toLowerCase().includes(q) ||
+      a.sector.toLowerCase().includes(q)
+    );
+
+    if (!matches.length) {
+      suggestions.style.display = "block";
+      suggestions.innerHTML = `<div style="padding: 12px 14px; color: #94a3b8; font-size: 14px;">Aucun résultat pour « ${input.value} ».</div>`;
+      return;
+    }
+
+    suggestions.style.display = "block";
+    suggestions.innerHTML = matches.map(a => `
+      <button type="button" data-id="${a.id}" style="width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: transparent; border: 0; border-bottom: 1px solid #1e293b; color: #f8fafc; cursor: pointer;">
+        <span><strong>${a.name}</strong> <span style="color: #94a3b8; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">${a.ticker}</span></span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: ${a.positive ? "#22c55e" : "#ef4444"};">${a.price} (${a.change24h})</span>
+      </button>
+    `).join("");
+
+    suggestions.querySelectorAll("button[data-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const chosen = ASSETS.find(item => item.id === btn.dataset.id);
+        if (chosen) {
+          renderDetail(chosen);
+          input.value = `${chosen.name} (${chosen.ticker})`;
+          suggestions.style.display = "none";
+        }
+      });
+    });
+  }
+
+  input.addEventListener("input", updateSuggestions);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const q = input.value.trim().toLowerCase();
+      const first = ASSETS.find(a =>
+        a.name.toLowerCase().includes(q) || a.ticker.toLowerCase().includes(q)
+      );
+      if (first) {
+        renderDetail(first);
+        suggestions.style.display = "none";
+      }
+    }
+  });
+
+  // Affiche Bitcoin par défaut au chargement
+  renderDetail(ASSETS[0]);
+})();
+</script>
+  
   <footer class="site-footer">
     <p>Édition générée automatiquement chaque matin, du lundi au vendredi. Contenu à visée pédagogique — ne constitue pas un conseil en investissement.</p>
     <p class="updated" id="updated-at"></p>
