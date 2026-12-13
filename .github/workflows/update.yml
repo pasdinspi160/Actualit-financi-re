@@ -1,4 +1,5 @@
 name: Mise à jour quotidienne
+
 on:
   schedule:
     - cron: '0 6 * * 1-5'
@@ -11,17 +12,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Générer les données du jour
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Générer les données du jour et les 50+ actifs
         run: node scripts/generate-data.js
+
       - name: Commit et push
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data.json
+          git add data.json assets.json
           git commit -m "Mise à jour du $(date +%F)" || echo "rien à commit"
           git push
