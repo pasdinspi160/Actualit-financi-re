@@ -62,8 +62,8 @@ const STOCK_LIST = [
 
 const INDICES_CONFIG = [
   { symbol: "^GSPC", name: "S&P 500" },
-  { symbol: "^NDX", name: "NASDAQ 100" },
-  { symbol: "^DJI", name: "DOW JONES" },
+  { symbol: "^NDX", name: "Nasdaq 100" },
+  { symbol: "^DJI", name: "Dow Jones" },
   { symbol: "^FCHI", name: "CAC 40" }
 ];
 
@@ -87,11 +87,17 @@ function formatNumber(val, decimals = 2) {
   });
 }
 
+function formatSignedPct(val) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "0,00%";
+  const sign = val >= 0 ? "+" : "-";
+  return `${sign}${Math.abs(val).toFixed(2).replace(".", ",")}%`;
+}
+
 function formatCompactUsd(val) {
   if (typeof val !== "number" || Number.isNaN(val)) return "—";
-  if (val >= 1e12) return `$${(val / 1e12).toFixed(2)}T`;
-  if (val >= 1e9) return `$${(val / 1e9).toFixed(1)}Md $`;
-  if (val >= 1e6) return `$${(val / 1e6).toFixed(1)}M $`;
+  if (val >= 1e12) return `$${(val / 1e12).toFixed(2).replace(".", ",")}T`;
+  if (val >= 1e9) return `$${(val / 1e9).toFixed(1).replace(".", ",")}Md $`;
+  if (val >= 1e6) return `$${(val / 1e6).toFixed(1).replace(".", ",")}M $`;
   return `$${formatNumber(val, 2)}`;
 }
 
@@ -125,24 +131,14 @@ async function getYahooChart(symbol) {
 
 async function run() {
   const now = new Date();
-  const dateLabel = now.toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris"
-  }).toUpperCase();
+  const weekday = now.toLocaleDateString("fr-FR", { weekday: "long", timeZone: "Europe/Paris" });
+  const day = now.toLocaleDateString("fr-FR", { day: "numeric", timeZone: "Europe/Paris" });
+  const month = now.toLocaleDateString("fr-FR", { month: "long", timeZone: "Europe/Paris" });
+  const year = now.toLocaleDateString("fr-FR", { year: "numeric", timeZone: "Europe/Paris" });
+  const timeStr = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
-  const updatedLabel = `Mis à jour le ${now.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Europe/Paris"
-  })} à ${now.toLocaleTimeString("fr-FR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Paris"
-  })} (Europe/Paris)`;
+  const dateLabel = `${weekday.charAt(0).toUpperCase() + weekday.slice(1)} ${day} ${month} ${year}`;
+  const updatedLabel = `${timeStr} (Europe/Paris)`;
 
   const ids = CRYPTO_LIST.map((c) => c.id).join(",");
   const cgMarkets = await fetchJson(
@@ -166,7 +162,7 @@ async function run() {
       sector: c.sector,
       priceNum,
       price: priceNum < 1 ? `$${priceNum.toFixed(4)}` : `$${formatNumber(priceNum, 2)}`,
-      change24h: `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`,
+      change24h: formatSignedPct(chgNum),
       changeNum: chgNum,
       positive: chgNum >= 0,
       metrics: [
@@ -189,7 +185,8 @@ async function run() {
         indices.push({
           name: idxCfg.name,
           value: formatNumber(q.price, 2),
-          change: `${q.changePct >= 0 ? "+" : ""}${q.changePct.toFixed(2)}%`,
+          change: formatSignedPct(q.changePct),
+          up: q.changePct >= 0,
           positive: q.changePct >= 0
         });
       }
@@ -203,3 +200,84 @@ async function run() {
     try {
       const q = await getYahooChart(s.symbol);
       if (q) {
+        const unit = q.currency === "EUR" ? "€" : "$";
+        stockAssets.push({
+          id: s.symbol.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+          name: s.name,
+          ticker: s.symbol,
+          type: "Entreprise",
+          sector: s.sector,
+          priceNum: q.price,
+          price: unit === "€" ? `${formatNumber(q.price, 2)} €` : `$${formatNumber(q.price, 2)}`,
+          change24h: formatSignedPct(q.changePct),
+          changeNum: q.changePct,
+          positive: q.changePct >= 0,
+          metrics: [
+            { label: "Cours", value: unit === "€" ? `${formatNumber(q.price, 2)} €` : `$${formatNumber(q.price, 2)}` },
+            { label: "Variation jour", value: formatSignedPct(q.changePct) },
+            { label: "Devise", value: q.currency },
+            { label: "Secteur", value: s.sector }
+          ],
+          historyLabels: q.labels,
+          historyValues: q.history,
+          analysis: s.analysis
+        });
+      }
+    } catch (e) {
+      console.warn(`Action ignorée (${s.symbol}):`, e.message);
+    }
+  }
+
+  const allAssets = [...stockAssets, ...cryptoAssets];
+
+  const existingData = fs.existsSync("data.json")
+    ? JSON.parse(fs.readFileSync("data.json", "utf8"))
+    : {};
+
+  const existingMovers = Array.isArray(existingData.movers) ? existingData.movers : [];
+  const topMovers = [...allAssets]
+    .sort((a, b) => Math.abs(b.changeNum) - Math.abs(a.changeNum))
+    .slice(0, 6);
+
+  const movers = topMovers.map((item, idx) => {
+    const prev = existingMovers[idx] || {};
+    return {
+      ticker: item.ticker,
+      name: item.name,
+      price: item.price,
+      change: item.change24h,
+      up: item.positive,
+      positive: item.positive,
+      tag: item.sector,
+      headline: `${item.name} (${item.ticker}) évolue de ${item.change24h} sur la période suivie`,
+      mecanisme: prev.mecanisme || `Le titre ou l'actif ${item.name} (${item.ticker}) affiche une variation de ${item.change24h} à ${item.price}.`,
+      pourquoi: prev.pourquoi || item.analysis,
+      beginner: prev.beginner || `Une variation de ${item.change24h} reflète l'équilibre récent entre acheteurs et vendeurs sur ${item.name}.`,
+      aSuivre: prev.aSuivre || `Surveille la confirmation du mouvement sur les prochaines séances et le volume d'échanges.`,
+      data: item.historyValues.map((v) => Number(v.toFixed(2)))
+    };
+  });
+
+  const ticker = [
+    ...movers.map((m) => `${m.ticker} ${m.change}`),
+    ...indices.map((i) => `${i.name} ${i.change}`)
+  ];
+
+  const nextData = {
+    date: dateLabel,
+    updatedAt: updatedLabel,
+    indices,
+    ticker,
+    movers,
+    catalysts: Array.isArray(existingData.catalysts) ? existingData.catalysts : []
+  };
+
+  fs.writeFileSync("data.json", JSON.stringify(nextData, null, 2), "utf8");
+  fs.writeFileSync("assets.json", JSON.stringify(allAssets, null, 2), "utf8");
+  console.log(`Mise à jour terminée : ${allAssets.length} actifs enregistrés dans assets.json.`);
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
