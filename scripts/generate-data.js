@@ -1,123 +1,205 @@
-// scripts/generate-data.js
-//
-// Ce script appelle l'API Claude (avec recherche web activée) pour :
-//  1. trouver les principaux mouvements du marché du jour
-//  2. rédiger les explications pédagogiques (mécanisme, pourquoi, pour débutant)
-//  3. identifier les catalyseurs à venir (résultats, salons, annonces)
-// et écrit le résultat dans data.json, au format attendu par le site.
-//
-// Nécessite la variable d'environnement ANTHROPIC_API_KEY
-// (à ajouter comme "secret" dans les paramètres du dépôt GitHub).
-//
-// Exécution locale : ANTHROPIC_API_KEY=sk-ant-... node scripts/generate-data.js
-
 const fs = require("fs");
-const path = require("path");
 
-const API_KEY = process.env.ANTHROPIC_API_KEY;
-if (!API_KEY) {
-  console.error("Erreur : la variable ANTHROPIC_API_KEY n'est pas définie.");
-  process.exit(1);
-}
+const CRYPTO_LIST = [
+  { id: "bitcoin", name: "Bitcoin", ticker: "BTC", sector: "Actif numérique", analysis: "Baromètre du marché crypto, sensible aux flux institutionnels et aux niveaux techniques clés." },
+  { id: "ethereum", name: "Ethereum", ticker: "ETH", sector: "Smart Contracts", analysis: "Pilier de la finance décentralisée et des réseaux Layer 2." },
+  { id: "solana", name: "Solana", ticker: "SOL", sector: "Blockchain haute vitesse", analysis: "Réseau rapide à faibles frais, très actif sur les échanges décentralisés." },
+  { id: "binancecoin", name: "BNB", ticker: "BNB", sector: "Écosystème échange", analysis: "Jeton lié à l'écosystème Binance et à la BNB Chain." },
+  { id: "ripple", name: "XRP", ticker: "XRP", sector: "Paiements transfrontaliers", analysis: "Actif orienté vers les règlements et transferts internationaux." },
+  { id: "cardano", name: "Cardano", ticker: "ADA", sector: "Smart Contracts", analysis: "Blockchain développée selon une approche académique et revue par les pairs." },
+  { id: "dogecoin", name: "Dogecoin", ticker: "DOGE", sector: "Actif communautaire", analysis: "Crypto emblématique très réactive aux tendances sociales et aux volumes." },
+  { id: "chainlink", name: "Chainlink", ticker: "LINK", sector: "Oracles & données", analysis: "Réseau d'oracles reliant les smart contracts aux données du monde réel." },
+  { id: "avalanche-2", name: "Avalanche", ticker: "AVAX", sector: "Smart Contracts", analysis: "Architecture multi-sous-réseaux pensée pour la rapidité et la DeFi." },
+  { id: "polkadot", name: "Polkadot", ticker: "DOT", sector: "Interopérabilité", analysis: "Protocole visant la communication entre différentes blockchains." },
+  { id: "tron", name: "TRON", ticker: "TRX", sector: "Règlements & stablecoins", analysis: "Réseau très utilisé pour les transferts de stablecoins à faible coût." },
+  { id: "sui", name: "Sui", ticker: "SUI", sector: "Blockchain haute vitesse", analysis: "Blockchain orientée exécution parallèle et applications grand public." },
+  { id: "near", name: "NEAR Protocol", ticker: "NEAR", sector: "Smart Contracts & IA", analysis: "Protocole axé sur la simplicité d'usage et les agents liés à l'IA." },
+  { id: "uniswap", name: "Uniswap", ticker: "UNI", sector: "DeFi", analysis: "Gouvernance de l'un des principaux protocoles d'échange décentralisé." },
+  { id: "litecoin", name: "Litecoin", ticker: "LTC", sector: "Paiements", analysis: "Alternative historique au Bitcoin avec des confirmations plus rapides." },
+  { id: "stellar", name: "Stellar", ticker: "XLM", sector: "Paiements", analysis: "Réseau orienté paiements rapides et inclusion financière." },
+  { id: "aave", name: "Aave", ticker: "AAVE", sector: "DeFi / Prêt", analysis: "Protocole majeur de prêt et d'emprunt décentralisé." },
+  { id: "pepe", name: "Pepe", ticker: "PEPE", sector: "Actif communautaire", analysis: "Jeton à forte volatilité porté par la liquidité et le sentiment de marché." }
+];
 
-const SCHEMA_EXEMPLE = {
-  date: "Mardi 25 août 2026",
-  updatedAt: "08:12",
-  indices: [{ name: "S&P 500", change: "+0,38%", up: true }],
-  ticker: ["BABA -8,6%", "NVDA -0,98%"],
-  movers: [
-    {
-      ticker: "BABA",
-      name: "Alibaba",
-      price: "117,77 $",
-      change: "-8,6%",
-      up: false,
-      tag: "Dilution du capital",
-      headline: "Phrase courte façon titre de journal",
-      mecanisme: "Ce qui s'est passé concrètement, factuel, 2-4 phrases.",
-      pourquoi: "Le mécanisme financier expliqué : pourquoi ce fait précis fait bouger le cours.",
-      beginner: "Explication pédagogique pour un débutant complet, avec analogie si utile.",
-      aSuivre: "Ce qui pourrait se passer ensuite, ce qu'il faut surveiller.",
-      data: [128, 126, 124, 121, 119, 118, 117.8]
-    }
-  ],
-  catalysts: [
-    {
-      name: "Nvidia — résultats du 2e trimestre",
-      when: "Demain, mercredi 26 août, après clôture",
-      highlight: true,
-      stats: [{ label: "CA attendu", val: "93-95 Mds $" }],
-      detail: "Contexte détaillé de l'événement à venir et pourquoi il compte.",
-      beginner: "Pourquoi ce type d'événement peut affecter tout un secteur, expliqué simplement."
-    }
-  ]
-};
+const STOCK_LIST = [
+  { symbol: "NVDA", name: "NVIDIA", sector: "Semi-conducteurs & IA", analysis: "Référence des infrastructures IA et des centres de données." },
+  { symbol: "AAPL", name: "Apple", sector: "Technologie & Services", analysis: "Écosystème matériel et services récurrents à forte génération de trésorerie." },
+  { symbol: "MSFT", name: "Microsoft", sector: "Cloud & Logiciels", analysis: "Croissance tirée par le cloud Azure et l'IA d'entreprise." },
+  { symbol: "AMZN", name: "Amazon", sector: "Cloud & E-commerce", analysis: "Double moteur AWS et logistique/commerce en ligne." },
+  { symbol: "GOOGL", name: "Alphabet", sector: "Recherche, Cloud & Pub", analysis: "Poids lourd de la publicité numérique, YouTube et du cloud." },
+  { symbol: "META", name: "Meta Platforms", sector: "Réseaux sociaux & IA", analysis: "Monétisation publicitaire sur Instagram/WhatsApp et investissements IA." },
+  { symbol: "TSLA", name: "Tesla", sector: "Véhicules électriques & Énergie", analysis: "Sensible aux volumes de livraison, marges auto, autonomie et stockage énergie." },
+  { symbol: "AVGO", name: "Broadcom", sector: "Semi-conducteurs & Réseaux", analysis: "Acteur clé des puces réseaux et solutions d'infrastructure." },
+  { symbol: "AMD", name: "AMD", sector: "Semi-conducteurs", analysis: "Concurrent majeur sur les processeurs et accélérateurs graphiques/IA." },
+  { symbol: "TSM", name: "Taiwan Semiconductor", sector: "Fonderie semi-conducteurs", analysis: "Plus grand fondeur mondial, maillon essentiel de la chaîne tech." },
+  { symbol: "ASML", name: "ASML", sector: "Équipements semi-conducteurs", analysis: "Fournisseur indispensable des machines de lithographie avancée." },
+  { symbol: "PLTR", name: "Palantir", sector: "Logiciels & Données", analysis: "Plateformes d'analyse de données pour les entreprises et institutions." },
+  { symbol: "NFLX", name: "Netflix", sector: "Streaming", analysis: "Leader du streaming vidéo, suivi sur la croissance des abonnés et la pub." },
+  { symbol: "CRM", name: "Salesforce", sector: "Logiciels CRM / Cloud", analysis: "Référence des logiciels de relation client et d'automatisation." },
+  { symbol: "ORCL", name: "Oracle", sector: "Cloud & Bases de données", analysis: "Fort développement dans l'infrastructure cloud et les bases d'entreprise." },
+  { symbol: "ADBE", name: "Adobe", sector: "Logiciels créatifs & Cloud", analysis: "Suite créative et solutions documentaires avec modèle par abonnement." },
+  { symbol: "INTC", name: "Intel", sector: "Semi-conducteurs", analysis: "Valeur suivie sur sa restructuration industrielle et sa fonderie." },
+  { symbol: "QCOM", name: "Qualcomm", sector: "Mobilité & Connectivité", analysis: "Puces mobiles, modems et solutions connectées." },
+  { symbol: "JPM", name: "JPMorgan Chase", sector: "Banque", analysis: "Baromètre du secteur bancaire américain, taux d'intérêt et crédit." },
+  { symbol: "BAC", name: "Bank of America", sector: "Banque", analysis: "Sensible à la courbe des taux et à l'activité de crédit grand public." },
+  { symbol: "GS", name: "Goldman Sachs", sector: "Banque d'investissement", analysis: "Exposé aux fusions-acquisitions, marchés de capitaux et gestion d'actifs." },
+  { symbol: "V", name: "Visa", sector: "Paiements", analysis: "Modèle de réseau de paiement à fortes marges, lié à la consommation." },
+  { symbol: "MA", name: "Mastercard", sector: "Paiements", analysis: "Réseau mondial de paiements, sensible aux volumes transfrontaliers." },
+  { symbol: "LLY", name: "Eli Lilly", sector: "Pharmacie & Santé", analysis: "Valeur santé très suivie sur les traitements métaboliques et l'obésité." },
+  { symbol: "JNJ", name: "Johnson & Johnson", sector: "Santé & MedTech", analysis: "Profil défensif dans la pharmacie et les dispositifs médicaux." },
+  { symbol: "UNH", name: "UnitedHealth", sector: "Assurance santé", analysis: "Acteur majeur de l'assurance et des services de santé aux États-Unis." },
+  { symbol: "KO", name: "Coca-Cola", sector: "Boissons & Consommation", analysis: "Valeur défensive de consommation courante avec fort pouvoir de marque." },
+  { symbol: "PEP", name: "PepsiCo", sector: "Agroalimentaire & Boissons", analysis: "Diversifié entre boissons et snacks avec dividende régulier." },
+  { symbol: "COST", name: "Costco", sector: "Distribution", analysis: "Modèle d'entrepôts à adhésion, suivi sur les ventes comparables." },
+  { symbol: "WMT", name: "Walmart", sector: "Distribution", analysis: "Indicateur clé de la consommation des ménages et du commerce omnicanal." },
+  { symbol: "DIS", name: "Disney", sector: "Divertissement & Parcs", analysis: "Suivi sur la rentabilité du streaming, les parcs et les studios." },
+  { symbol: "BA", name: "Boeing", sector: "Aéronautique", analysis: "Valeur cyclique suivie sur les cadences de livraison et la qualité industrielle." },
+  { symbol: "XOM", name: "Exxon Mobil", sector: "Énergie", analysis: "Majeure pétrolière et gazière sensible au cours du brut et aux marges de raffinage." },
+  { symbol: "MC.PA", name: "LVMH", sector: "Luxe", analysis: "Référence mondiale du luxe, sensible à la demande asiatique et américaine." },
+  { symbol: "RMS.PA", name: "Hermès", sector: "Luxe", analysis: "Maison de luxe suivie pour la rareté de son offre et la résilience de ses marges." },
+  { symbol: "TTE.PA", name: "TotalEnergies", sector: "Énergie & Électricité", analysis: "Acteur énergétique intégré combinant hydrocarbures, GNL et électricité." }
+];
 
-const SYSTEM_PROMPT = `Tu es un journaliste financier expert qui explique la bourse à des débutants complets.
-Tu dois produire UNIQUEMENT un objet JSON valide, sans texte avant ni après, sans balises markdown.
-Utilise la recherche web pour trouver les VRAIES informations du jour (indices, actions qui bougent le plus, raisons réelles, événements à venir).
-Choisis 4 à 6 actions qui ont le plus bougé aujourd'hui (hausse ou baisse), avec des raisons variées (résultats, notes d'analystes, annonces, levées de fonds, actualité sectorielle...).
-Pour chaque action, explique le MÉCANISME financier en profondeur, pas juste "l'actualité" — un lecteur débutant doit comprendre POURQUOI ce fait précis fait varier le prix.
-Choisis aussi 2 à 3 événements à venir (résultats d'entreprises, salons professionnels, annonces prévues) qui pourraient faire bouger une ou plusieurs actions dans les jours qui viennent.
-Respecte STRICTEMENT ce schéma JSON (mêmes clés, mêmes types) :
-${JSON.stringify(SCHEMA_EXEMPLE, null, 2)}
-Le tableau "data" de chaque action doit contenir 7 nombres approximatifs représentant la tendance récente du cours (juste pour tracer une mini-courbe, pas besoin d'une précision extrême).
-La date du jour est fournie dans le message utilisateur.`;
+const INDICES_CONFIG = [
+  { symbol: "^GSPC", name: "S&P 500" },
+  { symbol: "^NDX", name: "NASDAQ 100" },
+  { symbol: "^DJI", name: "DOW JONES" },
+  { symbol: "^FCHI", name: "CAC 40" }
+];
 
-async function main() {
-  const today = new Date().toLocaleDateString("fr-FR", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric"
-  });
-
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
+async function fetchJson(url) {
+  const res = await fetch(url, {
     headers: {
-      "Content-Type": "application/json",
-      "x-api-key": API_KEY,
-      "anthropic-version": "2023-06-01"
-    },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-6",
-      max_tokens: 8000,
-      system: SYSTEM_PROMPT,
-      messages: [
-        { role: "user", content: `Nous sommes le ${today}. Génère le briefing du jour.` }
-      ],
-      tools: [{ type: "web_search_20250305", name: "web_search" }]
-    })
+      "User-Agent": "Mozilla/5.0 (compatible; LeBriefingBot/1.0)"
+    }
   });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Erreur API Anthropic (${response.status}): ${errText}`);
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} pour ${url}`);
   }
-
-  const data = await response.json();
-
-  const fullText = data.content
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .filter(Boolean)
-    .join("\n");
-
-  const cleaned = fullText.replace(/```json|```/g, "").trim();
-
-  let json;
-  try {
-    const start = cleaned.indexOf("{");
-    const end = cleaned.lastIndexOf("}");
-    json = JSON.parse(cleaned.slice(start, end + 1));
-  } catch (e) {
-    console.error("Impossible de parser la réponse en JSON. Réponse brute :");
-    console.error(fullText);
-    process.exit(1);
-  }
-
-  const outPath = path.join(__dirname, "..", "data.json");
-  fs.writeFileSync(outPath, JSON.stringify(json, null, 2), "utf-8");
-  console.log(`data.json régénéré avec succès (${json.movers?.length ?? 0} mouvements, ${json.catalysts?.length ?? 0} catalyseurs).`);
+  return res.json();
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+function formatNumber(val, decimals = 2) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "—";
+  return val.toLocaleString("fr-FR", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatCompactUsd(val) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "—";
+  if (val >= 1e12) return `$${(val / 1e12).toFixed(2)}T`;
+  if (val >= 1e9) return `$${(val / 1e9).toFixed(1)}Md $`;
+  if (val >= 1e6) return `$${(val / 1e6).toFixed(1)}M $`;
+  return `$${formatNumber(val, 2)}`;
+}
+
+async function getYahooChart(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=7d&interval=1d`;
+  const data = await fetchJson(url);
+  const result = data?.chart?.result?.[0];
+  if (!result) return null;
+
+  const meta = result.meta || {};
+  const closes = (result.indicators?.quote?.[0]?.close || []).filter((n) => typeof n === "number");
+  const current = typeof meta.regularMarketPrice === "number" ? meta.regularMarketPrice : closes[closes.length - 1];
+  const prevClose = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose : (closes[closes.length - 2] || current);
+
+  if (typeof current !== "number" || typeof prevClose !== "number" || prevClose === 0) {
+    return null;
+  }
+
+  const changePct = ((current - prevClose) / prevClose) * 100;
+  const history = closes.length >= 2 ? closes.slice(-7) : [prevClose, current];
+  const labels = history.map((_, idx) => (idx === history.length - 1 ? "Aujourd'hui" : `J-${history.length - 1 - idx}`));
+
+  return {
+    price: current,
+    changePct,
+    currency: meta.currency || "USD",
+    history,
+    labels
+  };
+}
+
+async function run() {
+  const now = new Date();
+  const dateLabel = now.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris"
+  }).toUpperCase();
+
+  const updatedLabel = `Mis à jour le ${now.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris"
+  })} à ${now.toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Paris"
+  })} (Europe/Paris)`;
+
+  const ids = CRYPTO_LIST.map((c) => c.id).join(",");
+  const cgMarkets = await fetchJson(
+    `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&order=market_cap_desc&per_page=50&page=1&sparkline=true&price_change_percentage=24h`
+  );
+  const cgMap = new Map(cgMarkets.map((item) => [item.id, item]));
+
+  const cryptoAssets = CRYPTO_LIST.map((c) => {
+    const m = cgMap.get(c.id);
+    const priceNum = m?.current_price ?? 0;
+    const chgNum = m?.price_change_percentage_24h ?? 0;
+    const spark = Array.isArray(m?.sparkline_in_7d?.price) && m.sparkline_in_7d.price.length > 0
+      ? m.sparkline_in_7d.price.filter((_, i, arr) => i % Math.max(1, Math.floor(arr.length / 7)) === 0).slice(-7)
+      : [priceNum];
+
+    return {
+      id: c.id,
+      name: c.name,
+      ticker: c.ticker,
+      type: "Crypto",
+      sector: c.sector,
+      priceNum,
+      price: priceNum < 1 ? `$${priceNum.toFixed(4)}` : `$${formatNumber(priceNum, 2)}`,
+      change24h: `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`,
+      changeNum: chgNum,
+      positive: chgNum >= 0,
+      metrics: [
+        { label: "Capitalisation", value: formatCompactUsd(m?.market_cap) },
+        { label: "Volume 24h", value: formatCompactUsd(m?.total_volume) },
+        { label: "Plus haut 24h", value: m?.high_24h ? `$${formatNumber(m.high_24h, m.high_24h < 1 ? 4 : 2)}` : "—" },
+        { label: "Rang marché", value: m?.market_cap_rank ? `#${m.market_cap_rank}` : "—" }
+      ],
+      historyLabels: spark.map((_, idx) => (idx === spark.length - 1 ? "Actuel" : `Point ${idx + 1}`)),
+      historyValues: spark,
+      analysis: c.analysis
+    };
+  });
+
+  const indices = [];
+  for (const idxCfg of INDICES_CONFIG) {
+    try {
+      const q = await getYahooChart(idxCfg.symbol);
+      if (q) {
+        indices.push({
+          name: idxCfg.name,
+          value: formatNumber(q.price, 2),
+          change: `${q.changePct >= 0 ? "+" : ""}${q.changePct.toFixed(2)}%`,
+          positive: q.changePct >= 0
+        });
+      }
+    } catch (e) {
+      console.warn(`Indice ignoré (${idxCfg.symbol}):`, e.message);
+    }
+  }
+
+  const stockAssets = [];
+  for (const s of STOCK_LIST) {
+    try {
+      const q = await getYahooChart(s.symbol);
+      if (q) {
